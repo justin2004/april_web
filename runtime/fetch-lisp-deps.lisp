@@ -37,4 +37,10 @@
                   (visit (second dependency)))
                  ((not (eq (first dependency) :require))
                   (error "Unsupported ASDF dependency ~S" dependency)))))
-      (visit "april"))))
+      (visit "april")))
+  ;; Generate CL-Unicode's source tables on the host before staging them.
+  (handler-case
+      (funcall (find-symbol "QUICKLOAD" "QL") "cl-unicode/build")
+    (error (condition)
+      (format *error-output* "~&Could not generate CL-Unicode tables: ~A~%" condition)
+      (uiop:quit 1))))

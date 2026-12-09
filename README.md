@@ -1,6 +1,23 @@
-# April in the browser
+# April Web 
 
-A static REPL that targets April on ECL WebAssembly. Each tab has its own in-memory workspace. Stop and Reset replace the worker and clear its workspace. Evaluation stays inside the worker.
+## April APL in the browser
+
+A static REPL that targets [April](https://github.com/phantomics/april) on ECL WebAssembly. Each tab has its own in-memory workspace. Stop and Reset replace the worker and clear its workspace. Evaluation stays inside the worker.
+
+## Building
+
+On a Debian derivative:
+
+- `make deps`
+- `make fast-build`
+
+## Acknowledgements
+
+[Andrew Sengul](https://github.com/phantomics) did the hard work of making April.
+
+Also, I've used [Adam Brudzewsky's](https://github.com/abrudz/) [language bar](https://github.com/abrudz/lb) for entering APL glyphs
+
+---
 
 ## Prerequisites
 
@@ -47,4 +64,4 @@ Preview with `python3 -m http.server --bind 127.0.0.1 --directory dist 8080` and
 - Check glyph insertion and Ctrl/Cmd+Enter. Stop an expensive expression and confirm a fresh workspace is available.
 - Repeat in Chromium and Firefox. Check that evaluating code produces zero network requests after the runtime is ready.
 
-The ECL WebAssembly library and C bridge have built successfully. The browser smoke test is pending.
+The ECL WebAssembly library and C bridge have built successfully.
