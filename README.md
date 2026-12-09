@@ -13,7 +13,7 @@ On a Debian derivative:
 
 ## Acknowledgements
 
-[Andrew Sengul](https://github.com/phantomics) did the hard work of making April.
+[Andrew Sengul](https://github.com/phantomics) did the hard work by making April.
 
 Also, I've used [Adam Brudzewsky's](https://github.com/abrudz/) [language bar](https://github.com/abrudz/lb) for entering APL glyphs
 
