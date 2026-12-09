@@ -9,7 +9,7 @@
         (load (merge-pathnames ".build-deps/quicklisp.lisp" root))
         (funcall (find-symbol "INSTALL" "QUICKLISP-QUICKSTART") :path quicklisp)))
   (asdf:initialize-source-registry
-   `(:source-registry (:tree ,(merge-pathnames "april/" root))
+   `(:source-registry (:tree ,(or (uiop:getenv "APRIL_SOURCE") (merge-pathnames "april/" root)))
      :ignore-inherited-configuration))
   (let ((local-systems '("april" "vex" "aplesque" "cape" "varray" "maxpc-apache"))
         (visited (make-hash-table :test 'equal))

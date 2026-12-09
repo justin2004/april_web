@@ -18,6 +18,27 @@ deps-emsdk: deps-system
 	cd "$(EMSDK_DIR)" && ./emsdk install "$(EMSDK_VERSION)" && ./emsdk activate "$(EMSDK_VERSION)"
 
 DEPS_DIR := $(CURDIR)/.build-deps
+APRIL_COMMIT := 0001af6d518d0e8fdf6a7d1688dd92a2fd9b29df
+APRIL_PATCH := $(CURDIR)/runtime/april-web.patch
+APRIL_PATCH_HASH := $(shell git hash-object "$(APRIL_PATCH)")
+APRIL_SOURCE := $(DEPS_DIR)/april-$(APRIL_COMMIT)-$(APRIL_PATCH_HASH)
+
+.PHONY: deps-april
+deps: deps-april
+deps-april: $(APRIL_SOURCE)/april.asd
+
+$(APRIL_SOURCE)/april.asd: $(APRIL_PATCH)
+	mkdir -p "$(DEPS_DIR)"
+	@set -eu; \
+		exec 9>"$(DEPS_DIR)/april.lock"; flock 9; \
+		if [[ -f "$@" ]]; then touch "$@"; exit 0; fi; \
+		stage=$$(mktemp -d "$(DEPS_DIR)/april-stage.XXXXXX"); \
+		trap 'rm -rf -- "$$stage"' EXIT; \
+		git clone --no-checkout https://github.com/phantomics/april.git "$$stage/source"; \
+		git -C "$$stage/source" checkout --detach "$(APRIL_COMMIT)"; \
+		git -C "$$stage/source" apply "$(APRIL_PATCH)"; \
+		mv -T "$$stage/source" "$(APRIL_SOURCE)"
+
 ECL_SOURCE := $(DEPS_DIR)/ecl-src
 ECL_HOST := $(DEPS_DIR)/ecl-host
 ECL_WASM_PREFIX ?= $(DEPS_DIR)/ecl-wasm
@@ -77,15 +98,15 @@ $(QUICKLISP_BOOTSTRAP):
 	curl --fail --location --silent --show-error https://beta.quicklisp.org/quicklisp.lisp -o "$@.tmp"
 	mv "$@.tmp" "$@"
 
-$(DEPS_DIR)/april-lisp/.ready: $(QUICKLISP_BOOTSTRAP) $(ECL_HOST)/bin/ecl runtime/fetch-lisp-deps.lisp runtime/stage-lisp-deps.py april/april.asd
-	"$(ECL_HOST)/bin/ecl" -norc -shell runtime/fetch-lisp-deps.lisp
+$(DEPS_DIR)/april-lisp/.ready: $(QUICKLISP_BOOTSTRAP) $(ECL_HOST)/bin/ecl runtime/fetch-lisp-deps.lisp runtime/stage-lisp-deps.py $(APRIL_SOURCE)/april.asd
+	APRIL_SOURCE="$(APRIL_SOURCE)/" "$(ECL_HOST)/bin/ecl" -norc -shell runtime/fetch-lisp-deps.lisp
 	python3 runtime/stage-lisp-deps.py "$(DEPS_DIR)/quicklisp" "$(DEPS_DIR)/april-lisp"
 	touch "$@"
 
-build: deps-ecl
+build: deps-ecl deps-april
 	$(MAKE) deps-lisp
 	source "$(EMSDK_DIR)/emsdk_env.sh" && ECL_WASM_PREFIX="$(ECL_WASM_PREFIX)" \
-		APRIL_DEPS="$(APRIL_DEPS)" ASDF_LISP="$(or $(ASDF_LISP),$(ASDF_BUNDLE))" ./build.sh
+		APRIL_SOURCE="$(APRIL_SOURCE)" APRIL_DEPS="$(APRIL_DEPS)" ASDF_LISP="$(or $(ASDF_LISP),$(ASDF_BUNDLE))" ./build.sh
 
 .PHONY: build-fast
 build-fast: export APRIL_FAST_BUILD=1

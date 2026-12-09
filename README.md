@@ -21,7 +21,7 @@ Build ECL with `make deps-ecl`. This fetches ECL from GitLab, builds native ECL,
 
 ## Build
 
-The build uses the local `april/` checkout. The initial target is April commit `0001af6d518d0e8fdf6a7d1688dd92a2fd9b29df`.
+The build runs `make deps-april` to clone April into `.build-deps/`, check out commit `0001af6d518d0e8fdf6a7d1688dd92a2fd9b29df`, and apply `runtime/april-web.patch`.
 
 ```sh
 make build

@@ -10,7 +10,8 @@ fi
 : "${ASDF_LISP:?Set ASDF_LISP to the ASDF source or ECL bytecode file}"
 test -f "$ASDF_LISP"
 command -v emcc >/dev/null
-test -f april/april.asd
+APRIL_SOURCE=${APRIL_SOURCE:-"$PWD/april"}
+test -f "$APRIL_SOURCE/april.asd"
 test -d "$APRIL_DEPS"
 asdf_path=/runtime/asdf.lisp
 if [[ "$ASDF_LISP" == *.fasc ]]; then
@@ -37,7 +38,7 @@ link_runtime() {
 }
 source_files=(
   --preload-file "runtime/load-systems.lisp@/runtime/load-systems.lisp"
-  --preload-file "april@/april" --exclude-file '*/.git*'
+  --preload-file "$APRIL_SOURCE@/april" --exclude-file '*/.git*'
   --preload-file "$APRIL_DEPS@/deps"
 )
 link_runtime "$build_dir" "${source_files[@]}"
