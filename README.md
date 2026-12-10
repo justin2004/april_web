@@ -12,10 +12,12 @@ A static REPL that targets [April](https://github.com/phantomics/april) on ECL W
 
 On a Debian derivative:
 
+- have `git` and `make` installed
+- clone this repo
 - `make deps`
 - `make fast-build`
 - `python3 -m http.server --bind 127.0.0.1 --directory dist 8080`
-- browse to http://127.0.0.1:8080
+- browse to `http://127.0.0.1:8080`
 
 ## Acknowledgements
 
