@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>April APL REPL</title>
+<link rel="icon" href="https://avatars.githubusercontent.com/u/4529456?v=4">
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+<main>
+  <h1><a href="https://github.com/phantomics/april/#april">April</a> REPL</h1>
+  <textarea id="source" aria-label="APL editor" rows="6" spellcheck="false" autocapitalize="off"></textarea>
+  <div class="actions">
+    <button id="run" disabled>Run</button>
+    <button id="stop" disabled>Stop</button>
+    <button id="reset" disabled>Reset workspace</button>
+    <span id="status" role="status">Loading April…</span>
+  </div>
+  <h2 id="transcript-heading">Transcript</h2>
+  <div id="transcript" role="log" aria-labelledby="transcript-heading" tabindex="0"></div>
+</main>
+<script>
+  var script = document.createElement ("script");
+  script.src = "https://abrudz.github.io/lb/lb.js";
+  document.body.appendChild (script);
+</script>
+</html>
