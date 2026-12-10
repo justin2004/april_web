@@ -10,11 +10,27 @@ textarea { box-sizing: border-box; width: 100%; padding: .75rem; font-size: 1.1r
 button { font: inherit; padding: .35rem .65rem; cursor: pointer; }
 pre { margin: 0; padding: .55rem; overflow: auto; }
 .entry { border-bottom: 1px solid GrayText; }
-.input { color: GrayText; }
 .error { color: light-dark(#a62020, #ffabab); }
 #transcript {
   max-height: min(50vh, 28rem);
   overflow-y: auto;
   border: 1px solid GrayText;
   border-radius: .25rem;
+}
+.cm-editor {
+  border: 1px solid GrayText;
+  margin-bottom: .4rem;
+}
+.cm-editor .cm-content {
+  caret-color: CanvasText;
+  min-height: 8rem;
+  padding: .75rem;
+  font: 1.1rem "APL385 Unicode", "DejaVu Sans Mono", monospace;
+}
+.input { color: CanvasText; }
+.tok-comment { color: GrayText; }
+.tok-string { color: light-dark(#176334, #8ed8a8); }
+.tok-number { color: light-dark(#854100, #ffc181); }
+.tok-operator {
+  color: light-dark(#5540a5, #c3b3ff);
 }

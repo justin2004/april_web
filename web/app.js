@@ -1,3 +1,9 @@
+import {EditorView, keymap} from "https://esm.sh/@codemirror/view";
+import {StreamLanguage, syntaxHighlighting} from "https://esm.sh/@codemirror/language";
+import {apl} from "https://esm.sh/@codemirror/legacy-modes/mode/apl";
+import {classHighlighter, highlightTree} from "https://esm.sh/@lezer/highlight";
+
+const aplLanguage = StreamLanguage.define(apl);
 const source = document.querySelector("#source");
 const run = document.querySelector("#run");
 const stop = document.querySelector("#stop");
@@ -7,6 +13,7 @@ const shareStatus = document.querySelector("#share-status");
 const shareUrl = document.querySelector("#share-url");
 const status = document.querySelector("#status");
 const transcript = document.querySelector("#transcript");
+let editor;
 let worker;
 let entry;
 let startupLogged = false;
@@ -20,7 +27,19 @@ function state(message, ready, busy = false) {
 function append(parent, text, className) {
   if (!text) return;
   const pre = document.createElement("pre");
-  pre.textContent = text;
+  if (className === "input") {
+    let offset = 0;
+    highlightTree(aplLanguage.parser.parse(text), classHighlighter, (from, to, classes) => {
+      const token = document.createElement("span");
+      token.className = classes;
+      token.textContent = text.slice(from, to);
+      pre.append(text.slice(offset, from), token);
+      offset = to;
+    });
+    pre.append(text.slice(offset));
+  } else {
+    pre.textContent = text;
+  }
   pre.className = className;
   parent.append(pre);
   transcript.scrollTop = transcript.scrollHeight;
@@ -63,13 +82,14 @@ function start(message = "Loading April…") {
 }
 
 function evaluate() {
-  if (run.disabled || !source.value.trim()) return;
+  const code = editor.state.doc.toString();
+  if (run.disabled || !code.trim()) return;
   entry = document.createElement("div");
   entry.className = "entry";
   transcript.append(entry);
-  append(entry, source.value, "input");
+  append(entry, code, "input");
   state("Running…", true, true);
-  worker.postMessage(source.value);
+  worker.postMessage(code);
 }
 
 const sharedCode = new URL(location.href).searchParams.get("c");
@@ -83,7 +103,7 @@ if (sharedCode !== null) {
 }
 
 share.addEventListener("click", async () => {
-  const bytes = new TextEncoder().encode(source.value);
+  const bytes = new TextEncoder().encode(editor.state.doc.toString());
   const encoded = btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(""));
   const url = new URL(location.href);
   url.searchParams.set("c", encoded);
@@ -106,12 +126,22 @@ share.addEventListener("click", async () => {
 });
 
 run.addEventListener("click", evaluate);
-source.addEventListener("keydown", (event) => {
-  if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
-    event.preventDefault();
-    evaluate();
-  }
+editor = new EditorView({
+  doc: source.value,
+  parent: source.parentNode,
+  extensions: [
+    aplLanguage,
+    syntaxHighlighting(classHighlighter),
+    EditorView.contentAttributes.of({ "aria-label": "APL editor", spellcheck: "false", autocapitalize: "off" }),
+    keymap.of([
+      { key: "Ctrl-Enter", run: () => { evaluate(); return true; } },
+      { key: "Meta-Enter", run: () => { evaluate(); return true; } },
+    ]),
+  ],
 });
+source.before(editor.dom);
+source.hidden = true;
+editor.focus();
 stop.addEventListener("click", () => {
   append(entry, "Stopped. Workspace cleared.", "error");
   entry = null;
