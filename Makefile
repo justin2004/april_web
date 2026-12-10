@@ -10,7 +10,7 @@ deps: deps-emsdk
 
 deps-system:
 	sudo apt-get update
-	sudo apt-get install $(APT_PACKAGES)
+	sudo apt-get install -y $(APT_PACKAGES)
 
 deps-emsdk: deps-system
 	mkdir -p "$(dir $(EMSDK_DIR))"
