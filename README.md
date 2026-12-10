@@ -4,12 +4,18 @@
 
 A static REPL that targets [April](https://github.com/phantomics/april) on ECL WebAssembly. Each tab has its own in-memory workspace. Stop and Reset replace the worker and clear its workspace. Evaluation stays inside the worker.
 
-## Building
+## Running
+
+[April Web](https://justin2004.github.io/april_web/)
+
+## Building and Running Locally
 
 On a Debian derivative:
 
 - `make deps`
 - `make fast-build`
+- `python3 -m http.server --bind 127.0.0.1 --directory dist 8080`
+- browse to http://127.0.0.1:8080
 
 ## Acknowledgements
 

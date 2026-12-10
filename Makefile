@@ -39,7 +39,8 @@ $(APRIL_SOURCE)/april.asd: $(APRIL_PATCH)
 		git -C "$$stage/source" apply "$(APRIL_PATCH)"; \
 		mv -T "$$stage/source" "$(APRIL_SOURCE)"
 
-ECL_SOURCE := $(DEPS_DIR)/ecl-src
+ECL_COMMIT := 8e454fbc28b9387150ee69fd7bb883f57b614dce
+ECL_SOURCE := $(DEPS_DIR)/ecl-src-$(ECL_COMMIT)
 ECL_HOST := $(DEPS_DIR)/ecl-host
 ECL_WASM_PREFIX ?= $(DEPS_DIR)/ecl-wasm
 JOBS ?= 2
@@ -53,7 +54,12 @@ $(ECL_WASM_PREFIX)/share/ecl/help.doc: $(ECL_WASM_PREFIX)/lib/libecl.a
 	install -Dm644 "$(DEPS_DIR)/ecl-wasm-build/help.doc" "$@"
 
 $(ECL_SOURCE)/configure:
-	git clone https://gitlab.com/embeddable-common-lisp/ecl.git "$(ECL_SOURCE)"
+	@set -eu; \
+		stage=$$(mktemp -d "$(DEPS_DIR)/ecl-stage.XXXXXX"); \
+		trap 'rm -rf -- "$$stage"' EXIT; \
+		git clone --no-checkout https://gitlab.com/embeddable-common-lisp/ecl.git "$$stage/source"; \
+		git -C "$$stage/source" checkout --detach "$(ECL_COMMIT)"; \
+		mv -T "$$stage/source" "$(ECL_SOURCE)"
 
 $(ECL_HOST)/bin/ecl: $(ECL_SOURCE)/configure
 	mkdir -p "$(DEPS_DIR)/ecl-host-build"
