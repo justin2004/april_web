@@ -2,6 +2,9 @@ const source = document.querySelector("#source");
 const run = document.querySelector("#run");
 const stop = document.querySelector("#stop");
 const reset = document.querySelector("#reset");
+const share = document.querySelector("#share");
+const shareStatus = document.querySelector("#share-status");
+const shareUrl = document.querySelector("#share-url");
 const status = document.querySelector("#status");
 const transcript = document.querySelector("#transcript");
 let worker;
@@ -68,6 +71,39 @@ function evaluate() {
   state("Running…", true, true);
   worker.postMessage(source.value);
 }
+
+const sharedCode = new URL(location.href).searchParams.get("c");
+if (sharedCode !== null) {
+  try {
+    const bytes = Uint8Array.from(atob(sharedCode), (byte) => byte.charCodeAt(0));
+    source.value = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes);
+  } catch {
+    shareStatus.textContent = "Could not load shared code.";
+  }
+}
+
+share.addEventListener("click", async () => {
+  const bytes = new TextEncoder().encode(source.value);
+  const encoded = btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(""));
+  const url = new URL(location.href);
+  url.searchParams.set("c", encoded);
+  shareUrl.value = url.href;
+  shareUrl.hidden = false;
+  shareStatus.textContent = "Share link ready.";
+  try {
+    history.replaceState(history.state, "", url);
+  } catch {
+    // The link remains available if this browser context restricts history updates.
+  }
+  try {
+    await navigator.clipboard.writeText(url.href);
+    shareStatus.textContent = "Share link copied.";
+  } catch {
+    shareUrl.focus();
+    shareUrl.select();
+    shareStatus.textContent = "Copy the selected share link.";
+  }
+});
 
 run.addEventListener("click", evaluate);
 source.addEventListener("keydown", (event) => {

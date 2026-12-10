@@ -5,7 +5,7 @@
 <title>April APL REPL</title>
 <link rel="icon" href="https://avatars.githubusercontent.com/u/4529456?v=4">
 <link rel="stylesheet" href="style.css">
-<script defer src="app.js"></script>
+<script defer src="app.js?v=share"></script>
 <main>
   <h1><a href="https://github.com/phantomics/april/#april">April</a> REPL
     <a href="https://github.com/justin2004/april_web" target="_blank" rel="noopener" title="For discussions and issues" aria-label="GitHub repository for discussions and issues (opens in a new tab)">
@@ -16,10 +16,13 @@
   </h1>
   <textarea id="source" aria-label="APL editor" rows="6" spellcheck="false" autocapitalize="off"></textarea>
   <div class="actions">
-    <button id="run" disabled>Run</button>
-    <button id="stop" disabled>Stop</button>
-    <button id="reset" disabled>Reset workspace</button>
+    <button id="run" title="Run the code in the editor" disabled>Run</button>
+    <button id="stop" title="Stop running code and clear the workspace" disabled>Stop</button>
+    <button id="reset" title="Clear the workspace and transcript" disabled>Reset workspace</button>
+    <button id="share" title="Create and copy a link to the code in the editor">Share</button>
     <span id="status" role="status">Loading April…</span>
+    <span id="share-status" role="status"></span>
+    <input id="share-url" aria-label="Share link" readonly hidden>
   </div>
   <h2 id="transcript-heading">Transcript</h2>
   <div id="transcript" role="log" aria-labelledby="transcript-heading" tabindex="0"></div>
