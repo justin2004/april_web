@@ -125,6 +125,50 @@ share.addEventListener("click", async () => {
   }
 });
 
+// The language bar reads and edits textarea values and selections directly.
+function syncLanguageBar() {
+  const { doc, selection } = editor.state;
+  source.value = doc.toString();
+  source.setSelectionRange(selection.main.from, selection.main.to);
+  source.dispatchEvent(new FocusEvent("focus"));
+}
+
+function applyLanguageBarEdit() {
+  const before = editor.state.doc.toString();
+  const after = source.value;
+  if (before === after) return;
+
+  let from = 0;
+  while (from < before.length && from < after.length && before[from] === after[from]) from++;
+  let to = before.length;
+  let end = after.length;
+  while (to > from && end > from && before[to - 1] === after[end - 1]) {
+    to--;
+    end--;
+  }
+
+  editor.dispatch({
+    changes: { from, to, insert: after.slice(from, end) },
+    selection: { anchor: source.selectionStart, head: source.selectionEnd },
+    userEvent: "input.type",
+  });
+}
+
+function forwardLanguageBarKey(event) {
+  if (event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return false;
+  syncLanguageBar();
+  const key = new KeyboardEvent("keydown", {
+    key: event.key,
+    shiftKey: event.shiftKey,
+    cancelable: true,
+  });
+  // The language bar uses the legacy key code to exit backquote mode.
+  Object.defineProperty(key, "which", { value: event.which });
+  if (source.dispatchEvent(key)) return false;
+  applyLanguageBarEdit();
+  return true;
+}
+
 run.addEventListener("click", evaluate);
 editor = new EditorView({
   doc: source.value,
@@ -133,6 +177,7 @@ editor = new EditorView({
     aplLanguage,
     syntaxHighlighting(classHighlighter),
     EditorView.contentAttributes.of({ "aria-label": "APL editor", spellcheck: "false", autocapitalize: "off" }),
+    EditorView.domEventHandlers({ keydown: forwardLanguageBarKey }),
     keymap.of([
       { key: "Ctrl-Enter", run: () => { evaluate(); return true; } },
       { key: "Meta-Enter", run: () => { evaluate(); return true; } },
@@ -142,6 +187,23 @@ editor = new EditorView({
 source.before(editor.dom);
 source.hidden = true;
 editor.focus();
+
+const languageBarScript = document.createElement("script");
+languageBarScript.src = "https://abrudz.github.io/lb/lb.js";
+languageBarScript.addEventListener("load", () => {
+  const bar = document.querySelector(".ngn_lb");
+  if (!bar) return;
+  bar.addEventListener("mousedown", (event) => {
+    if (event.target.nodeName !== "B") return;
+    syncLanguageBar();
+  }, true);
+  bar.addEventListener("mousedown", (event) => {
+    if (event.target.nodeName !== "B") return;
+    applyLanguageBarEdit();
+    editor.focus();
+  });
+});
+document.body.append(languageBarScript);
 stop.addEventListener("click", () => {
   append(entry, "Stopped. Workspace cleared.", "error");
   entry = null;
